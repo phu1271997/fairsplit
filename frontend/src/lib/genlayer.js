@@ -34,8 +34,8 @@ export function makeWriteClient(address) {
 }
 
 // Fallback: burner account signing (no MetaMask). Handy for quick local demos.
-export function makeBurnerClient() {
-  const account = createAccount();
+export function makeBurnerClient(existingAccount = null) {
+  const account = existingAccount || createAccount();
   return { client: createClient(baseConfig({ account })), account };
 }
 

@@ -62,7 +62,7 @@ export default function App() {
 
   // Return a write client bound to whichever signer is active.
   function writeClient() {
-    if (burner) return makeBurnerClient().client; // fresh client, burner acct
+    if (burner) return makeBurnerClient(burner).client; // reuse burner acct
     if (account) return makeWriteClient(account);
     throw new Error("Connect a wallet first.");
   }
