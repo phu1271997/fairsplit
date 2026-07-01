@@ -70,8 +70,10 @@ export default function App() {
         const fresh = await getCase(selected);
         setSelectedData(fresh);
       }
+      return true;
     } catch (e) {
       setError(e.message || "Transaction failed.");
+      return false;
     } finally {
       setBusyLabel("");
     }
@@ -102,9 +104,11 @@ export default function App() {
   };
 
   async function handleCreate(payload) {
-    await withBusy("Opening your case and escrowing the deposit…",
+    const success = await withBusy("Opening your case and escrowing the deposit…",
       () => createCase(writeClient(), payload));
-    setShowCreate(false);
+    if (success) {
+      setShowCreate(false);
+    }
   }
 
   const walletLabel = account ? shortAddr(account) : null;
