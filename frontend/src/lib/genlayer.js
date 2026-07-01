@@ -46,9 +46,10 @@ function baseConfig(extra = {}) {
   return cfg;
 }
 
-// Read-only client: no account needed for view methods.
+// Read-only client: no account needed for view methods. We pass a dummy address
+// to satisfy the GenLayer RPC endpoint which requires a 'from' field in read queries.
 export function makeReadClient() {
-  return createClient(baseConfig());
+  return createClient(baseConfig({ account: "0x0000000000000000000000000000000000000000" }));
 }
 
 // Write client bound to a MetaMask address (string). MetaMask signs.
