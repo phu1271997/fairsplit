@@ -5,7 +5,7 @@ from genlayer import *
 
 # Minimal sanity contract. Deploy this FIRST on GenLayer Studio to confirm the
 # environment (version line, storage, TreeMap) works before deploying FairSplit.
-class StorageTest(gl.Contract):
+class Contract(gl.Contract):
     counter: bigint
     notes: TreeMap[str, str]
 

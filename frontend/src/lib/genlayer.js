@@ -1,14 +1,37 @@
 // GenLayer client + FairSplit contract interaction layer.
 //
-// Uses genlayer-js against GenLayer Studio (studionet). Signing is delegated to
-// MetaMask when connected: we create the client with the connected address, and
-// MetaMask handles the actual signing of write transactions.
+// Runs against GenLayer Studio (studionet) by default. Users sign with their own
+// MetaMask wallet: we build the client with the connected address, and MetaMask
+// signs each write. Set VITE_GENLAYER_NETWORK to override the network.
 
-import { createClient, createAccount } from "genlayer-js";
-import { studionet } from "genlayer-js/chains";
+import { createClient } from "genlayer-js";
+import { studionet, testnetAsimov, localnet } from "genlayer-js/chains";
 
 export const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS || "";
 const RPC_URL = import.meta.env.VITE_GENLAYER_RPC_URL || "";
+const NETWORK = (import.meta.env.VITE_GENLAYER_NETWORK || "studionet").toLowerCase();
+
+const CHAINS = {
+  studionet: studionet,
+  testnet: testnetAsimov,
+  testnet_asimov: testnetAsimov,
+  localnet: localnet,
+};
+export const CHAIN = CHAINS[NETWORK] || studionet;
+
+// Network parameters MetaMask needs to add / switch to the GenLayer chain.
+// This is what prevents the "'from'" RPC error: MetaMask must be on this chain
+// before genlayer-js can build a valid transaction for it.
+const CHAIN_ID_HEX = "0x" + Number(CHAIN.id).toString(16);
+const ADD_CHAIN_PARAMS = {
+  chainId: CHAIN_ID_HEX,
+  chainName: CHAIN.name,
+  nativeCurrency: CHAIN.nativeCurrency,
+  rpcUrls: CHAIN.rpcUrls?.default?.http || [],
+  blockExplorerUrls: CHAIN.blockExplorers?.default?.url
+    ? [CHAIN.blockExplorers.default.url]
+    : [],
+};
 
 // State the frontend waits for. FINALIZED is the strongest guarantee; nondet
 // (AI) transactions take longer, so we surface a loading state in the UI.
@@ -18,7 +41,7 @@ export const TX_STATUS = {
 };
 
 function baseConfig(extra = {}) {
-  const cfg = { chain: studionet, ...extra };
+  const cfg = { chain: CHAIN, ...extra };
   if (RPC_URL) cfg.endpoint = RPC_URL;
   return cfg;
 }
@@ -33,16 +56,10 @@ export function makeWriteClient(address) {
   return createClient(baseConfig({ account: address }));
 }
 
-// Fallback: burner account signing (no MetaMask). Handy for quick local demos.
-export function makeBurnerClient(existingAccount = null) {
-  const account = existingAccount || createAccount();
-  return { client: createClient(baseConfig({ account })), account };
-}
-
 function assertConfigured() {
   if (!CONTRACT_ADDRESS) {
     throw new Error(
-      "VITE_CONTRACT_ADDRESS is not set. Deploy the contract on GenLayer Studio and add its address to your .env."
+      "This app has no contract address configured yet. (VITE_CONTRACT_ADDRESS is unset.)"
     );
   }
 }
@@ -123,10 +140,39 @@ export async function finalizeCase(client, caseId) {
 }
 
 // ── MetaMask helpers ───────────────────────────────────────────────────────
+
+// Ask MetaMask to switch to the GenLayer chain, adding it first if unknown.
+// Without this, MetaMask sits on some other chain and rejects the tx ('from').
+export async function ensureGenLayerNetwork() {
+  if (!window.ethereum) {
+    throw new Error("MetaMask not found. Install it to sign transactions.");
+  }
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: CHAIN_ID_HEX }],
+    });
+  } catch (err) {
+    // 4902 = chain not added to MetaMask yet → add it, then it becomes active.
+    if (err && (err.code === 4902 || err.code === -32603)) {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [ADD_CHAIN_PARAMS],
+      });
+    } else {
+      throw err;
+    }
+  }
+}
+
+// Connect MetaMask: request accounts AND ensure the correct network.
 export async function connectMetaMask() {
   if (!window.ethereum) {
     throw new Error("MetaMask not found. Install it to sign transactions.");
   }
   const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+  await ensureGenLayerNetwork();
   return accounts?.[0] || null;
 }
+
+export const NETWORK_NAME = CHAIN.name;

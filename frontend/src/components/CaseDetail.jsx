@@ -44,6 +44,12 @@ export function CaseDetail({ data, account, onClose, actions, busyLabel }) {
             <span className="pot">Pot: {data.pot} units</span>
           </div>
 
+          {!account && (
+            <div className="banner info" style={{ marginTop: 12 }}>
+              Connect your wallet to join, rule, appeal, or finalize this case.
+            </div>
+          )}
+
           <BalanceBar creatorBps={data.creator_bps} counterBps={data.counter_bps} ruled={ruled} />
 
           {busy && (

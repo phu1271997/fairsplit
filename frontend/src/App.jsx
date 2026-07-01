@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import {
-  CONTRACT_ADDRESS,
+  CONTRACT_ADDRESS, NETWORK_NAME,
   getAllCases, getCase,
-  makeWriteClient, makeBurnerClient, connectMetaMask,
+  makeWriteClient, connectMetaMask, ensureGenLayerNetwork,
   createCase, joinCase, requestRuling, appealCase, finalizeCase,
 } from "./lib/genlayer.js";
 import { CreateCaseForm } from "./components/CreateCaseForm.jsx";
@@ -11,7 +11,6 @@ import { BalanceBar, StatusPill, shortAddr } from "./components/Pieces.jsx";
 
 export default function App() {
   const [account, setAccount] = useState(null);
-  const [burner, setBurner] = useState(null);
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -48,23 +47,16 @@ export default function App() {
     try {
       const addr = await connectMetaMask();
       setAccount(addr);
-      setBurner(null);
+      setError("");
     } catch (e) {
       setError(e.message);
     }
   }
 
-  function useBurner() {
-    const { account: acct } = makeBurnerClient();
-    setBurner(acct);
-    setAccount(acct.address);
-  }
-
-  // Return a write client bound to whichever signer is active.
+  // Return a write client bound to the connected MetaMask account.
   function writeClient() {
-    if (burner) return makeBurnerClient(burner).client; // reuse burner acct
-    if (account) return makeWriteClient(account);
-    throw new Error("Connect a wallet first.");
+    if (!account) throw new Error("Connect your wallet first.");
+    return makeWriteClient(account);
   }
 
   async function withBusy(label, fn) {
@@ -126,14 +118,9 @@ export default function App() {
         </div>
         <div className="wallet">
           {walletLabel ? (
-            <>
-              <span>{burner ? "burner · " : ""}{walletLabel}</span>
-            </>
+            <span title={account}>{walletLabel}</span>
           ) : (
-            <>
-              <button className="small ghost" onClick={useBurner}>Use burner</button>
-              <button className="small" onClick={connect}>Connect MetaMask</button>
-            </>
+            <button className="small" onClick={connect}>Connect wallet</button>
           )}
         </div>
       </header>
@@ -167,8 +154,19 @@ export default function App() {
 
         {showCreate && (
           <div style={{ marginBottom: 24 }}>
-            {!account && (
-              <div className="banner info">Connect MetaMask or use a burner account to sign the escrow transaction.</div>
+            {!account ? (
+              <div className="banner info">
+                Connect your wallet to open a case. You'll sign the escrow transaction
+                yourself, so make sure the wallet holds some GEN on {NETWORK_NAME}.
+                <div style={{ marginTop: 10 }}>
+                  <button className="small" onClick={connect}>Connect wallet</button>
+                </div>
+              </div>
+            ) : (
+              <div className="banner info">
+                Signing as <code>{shortAddr(account)}</code> on {NETWORK_NAME}. Opening a
+                case escrows your deposit from this wallet.
+              </div>
             )}
             <CreateCaseForm onSubmit={handleCreate} busy={!!busyLabel} />
           </div>

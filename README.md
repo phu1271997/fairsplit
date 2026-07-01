@@ -139,18 +139,33 @@ npm install
 npm run dev          # opens http://localhost:5173
 ```
 
-Connect **MetaMask** (or click **Use burner** for a throwaway signer), open a
-case, and walk the flow: create → join → ask the AI jury to rule → read the
-verdict → finalize.
+### Signing transactions
+
+Users connect their own **MetaMask** wallet and sign every transaction
+themselves — no private keys are ever stored in the app. When you click
+**Connect wallet**, the app asks MetaMask to switch to the GenLayer network
+(chain id `61999`, RPC `https://studio.genlayer.com/api`, symbol `GEN`), adding
+it automatically if it isn't there yet. This handshake is what lets MetaMask
+build a valid transaction for the chain.
+
+To transact you need some **GEN on that network** in your wallet. On studionet,
+fund your address from the GenLayer Studio Accounts panel (or transfer from a
+funded Studio account). Then: connect → open a case → the counterparty joins →
+ask the AI jury to rule → finalize.
+
+> If MetaMask ever shows a `'from'` error, it means it's on the wrong network —
+> reconnect so the app can switch it to GenLayer, and make sure the active
+> account matches the one shown in the app header.
 
 ## Deploy live on Vercel
 
 1. Push this repo to GitHub.
 2. In Vercel, **Import Project** and set the **Root Directory** to `frontend`.
    (Framework preset: Vite. Build: `npm run build`. Output: `dist`.)
-3. Add an environment variable **`VITE_CONTRACT_ADDRESS`** with your deployed
-   address.
-4. Deploy. Vercel gives you a live URL.
+3. Add environment variables:
+   - **`VITE_CONTRACT_ADDRESS`** — your deployed contract address.
+   - **`VITE_GENLAYER_NETWORK`** — `studionet`.
+4. Deploy. Vercel gives you a live URL. Users connect their own MetaMask to sign.
 
 A `frontend/vercel.json` is included so the build settings are picked up
 automatically if you point Vercel at the `frontend` folder.
