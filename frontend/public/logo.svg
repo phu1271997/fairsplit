@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a2b3d"/>
+      <stop offset="1" stop-color="#0b131c"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0b45c"/>
+      <stop offset="1" stop-color="#c8791f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.32" r="0.55">
+      <stop offset="0" stop-color="#e8a13d" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#e8a13d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <!-- Balance scale as filled paths so gradient stroke rendering is bullet-proof -->
+  <g fill="url(#amber)">
+    <!-- Vertical post -->
+    <rect x="245" y="140" width="22" height="240" rx="11"/>
+    <!-- Base pedestal -->
+    <rect x="176" y="384" width="160" height="26" rx="13"/>
+    <!-- Fulcrum triangle (finial) at the top -->
+    <path d="M256 116 L232 156 L280 156 Z"/>
+    <!-- Horizontal beam -->
+    <rect x="96" y="188" width="320" height="22" rx="11"/>
+    <!-- Left knob -->
+    <circle cx="106" cy="199" r="14"/>
+    <!-- Right knob -->
+    <circle cx="406" cy="199" r="14"/>
+    <!-- Left chains -->
+    <rect x="98"  y="212" width="10" height="60" rx="5" transform="rotate(24  103 242)"/>
+    <rect x="110" y="212" width="10" height="60" rx="5" transform="rotate(-24 115 242)"/>
+    <!-- Right chains -->
+    <rect x="398" y="212" width="10" height="60" rx="5" transform="rotate(24  403 242)"/>
+    <rect x="410" y="212" width="10" height="60" rx="5" transform="rotate(-24 415 242)"/>
+  </g>
+
+  <!-- Pan bowls: filled crescents -->
+  <g fill="none" stroke="url(#amber)" stroke-width="22" stroke-linecap="round">
+    <path d="M52 262 Q106 348 160 262"/>
+    <path d="M352 262 Q406 348 460 262"/>
+  </g>
+</svg>

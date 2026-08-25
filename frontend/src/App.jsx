@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import {
   CONTRACT_ADDRESS, NETWORK_NAME,
   getAllCases, getCase,
-  makeWriteClient, connectMetaMask, ensureGenLayerNetwork,
+  makeWriteClient, connectMetaMask,
   createCase, joinCase, requestRuling, appealCase, finalizeCase,
 } from "./lib/genlayer.js";
 import { CreateCaseForm } from "./components/CreateCaseForm.jsx";

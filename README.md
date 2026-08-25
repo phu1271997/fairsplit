@@ -200,8 +200,13 @@ The ruling runs inside `_arbitrate`, wrapped by
 
 ## Notes & limits
 
-- GenLayer is on testnet (Bradbury); state and economics may reset. Use testnet
-  GEN from the faucet — no real funds.
+- Deployed on **GenLayer studionet** (the hosted GenLayer Studio simulator,
+  chain id `61999`, RPC `https://studio.genlayer.com/api`). Storage can be
+  reset by GenLayer between runs; if the app ever shows `Contract not found`,
+  the FairSplit contract has to be redeployed and `VITE_CONTRACT_ADDRESS`
+  refreshed on Vercel. Fund your MetaMask address from the **Accounts** panel
+  inside GenLayer Studio — the public testnet faucet funds Bradbury/Asimov,
+  which are separate networks and won't work here.
 - Deposits are handled in native units; the UI uses plain integers for clarity.
 - Evidence fetching is best-effort: a dead URL doesn't crash the ruling, it just
   removes that page from the evidence the LLM sees.
