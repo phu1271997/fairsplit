@@ -1,12 +1,12 @@
 # GENLAYER PROJECT EXPLORER — SUBMISSION DRAFT
-**Project:** FairSplit · **Prepared:** 2026-08-25 · **Status: DO NOT SUBMIT YET**
+**Project:** FairSplit · **Prepared:** 2026-08-25 · **Status: 1 BLOCKER REMAINING (seed data)**
 
 ## ⛔ BLOCKERS BEFORE SUBMIT
 | # | Blocker | Owner | Status |
 |---|---|---|---|
-| 1 | Contract dead on studionet (`Contract not found` from `gen_getContractSchema` on `0x2a50afD9d3E0ACC824aC4850d7B4c5561aB5D27a`). Studio reset storage. | User | Must redeploy `contracts/fair_split.py` on Studio and share the new address. |
-| 2 | Vercel env `VITE_CONTRACT_ADDRESS` not set. Bundle currently uses the old dead address baked in at a previous build. | Claude, after (1) | Will set it + redeploy after user gives new address. |
-| 3 | Gate 2 — on-chain state empty (contract dead → nothing to read). | Both | User seeds 3 cases from procedure below after redeploy. |
+| ~~1~~ | ~~Contract dead on studionet.~~ **RESOLVED 2026-08-25** — user redeployed. New address `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` verified alive: `gen_getContractSchema` returns all 8 methods; `get_case_count()` returns `0`. | — | ✅ done |
+| ~~2~~ | ~~Vercel env `VITE_CONTRACT_ADDRESS` not set.~~ **RESOLVED 2026-08-25** — env replaced on project `fairsplit`, prod deploy `fairsplit-opo36owk8-…` promoted, `fairsplit-beta.vercel.app` aliased. Bundle now embeds new address. | — | ✅ done |
+| 3 | Gate 2 — on-chain state empty (`get_all_cases()` returns `[]`). Reviewer opening live URL will see the "No cases yet" empty state. | User | Seed 3 records per procedure below (creator + counterparty MetaMask accounts, both funded on studionet). |
 
 ## SEEDING PROCEDURE (after redeploy, before submission)
 Prerequisite: MetaMask on studionet (chain id `61999`, RPC `https://studio.genlayer.com/api`) with **≥ 60_000 GEN native units** in your wallet. Fund it from the Studio → **Accounts** panel (transfer from a pre-funded Studio account). Use **two separate MetaMask accounts** (Account A = creator, Account B = counterparty). Total gas + escrow across three cases ≈ 60_000 units.
@@ -108,15 +108,15 @@ Either party may click *Appeal (one round)* to re-run the arbiter once. When you
 > Reviewer opens the live URL and (a) reads a case card whose state is `RULED` or `FINALIZED`, showing a non-50/50 balance bar and a paragraph of arbiter rationale — proof the AI jury ran on-chain via `gl.eq_principle.prompt_comparative`, not an off-chain call. (b) On the Explorer address page, at least one `request_ruling` tx shows `GENVM RESULT: SUCCESS` and `CONSENSUS RESULT: Accepted`. (c) On any `FINALIZED` case, both parties' native GEN balances shifted by their awarded share of the pot.
 
 ## Contract link
-`https://explorer-studio.genlayer.com/address/<CONTRACT_ADDRESS_AFTER_REDEPLOY>`
+`https://explorer-studio.genlayer.com/address/0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066`
 
-- **Address:** `<CONTRACT_ADDRESS_AFTER_REDEPLOY>` (previous address `0x2a50afD9d3E0ACC824aC4850d7B4c5561aB5D27a` is dead — Studio reset storage)
-- **Network:** studionet
+- **Address:** `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` (deployed 2026-08-25, schema verified via `gen_getContractSchema`)
+- **Network:** studionet (chain id `61999`, RPC `https://studio.genlayer.com/api`)
 - **Status on Explorer form:** **Preview** (Studio = Preview; Live is only for Bradbury / Asimov deploys)
-- After redeploy, open the Explorer address page in a real browser and confirm ≥ 1 tx row shows `SUCCESS` / `Accepted` before pasting the link.
+- Before submitting, open the Explorer address page in a real browser and confirm ≥ 1 seeded `request_ruling` tx shows `SUCCESS` / `Accepted`.
 
 ## Website
-`https://fairsplit-beta.vercel.app/` (redeploy after setting `VITE_CONTRACT_ADDRESS` — see checklist)
+`https://fairsplit-beta.vercel.app/` (live, aliased to Vercel project `fairsplit`, bundle now embeds new contract address)
 
 ## GitHub
 `https://github.com/phu1271997/fairsplit`
