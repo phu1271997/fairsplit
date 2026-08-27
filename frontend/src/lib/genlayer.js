@@ -177,3 +177,13 @@ export async function connectMetaMask() {
 }
 
 export const NETWORK_NAME = CHAIN.name;
+
+// Public metadata for the UI (chain id, RPC, block explorer). Read from the
+// SDK-provided chain object so if GenLayer rotates any of these, the app follows.
+export const CHAIN_INFO = {
+  id: CHAIN.id,
+  rpc: CHAIN.rpcUrls?.default?.http?.[0] || "",
+  name: CHAIN.name,
+};
+export const EXPLORER_URL =
+  CHAIN.blockExplorers?.default?.url || "https://explorer-studio.genlayer.com";
