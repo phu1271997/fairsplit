@@ -138,7 +138,7 @@ If any card is blank, missing rationale, or stuck on "Awaiting counterparty",
 the seed didn't finish — re-do that record.
 
 **Explorer check.** Open the contract page:
-https://explorer-studio.genlayer.com/address/<NEW_ADDRESS_AFTER_REDEPLOY>
+https://explorer-studio.genlayer.com/address/0x905a9dd3f9bD8639BB4B420fA252564B53A02a57
 
 - At least one `request_ruling` row should show
   `GENVM RESULT: SUCCESS` and `CONSENSUS RESULT: Accepted`.

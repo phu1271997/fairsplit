@@ -12,7 +12,7 @@
 > rule on the split. No single person holds the funds or makes the decision.
 
 - **Live app:** https://fairsplit-beta.vercel.app/
-- **Contract (studionet):** *(pending redeploy after Explorer changes-requested — the previously deployed `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` ran the old `prompt_comparative` API.)*
+- **Contract (studionet):** [`0x905a9dd3f9bD8639BB4B420fA252564B53A02a57`](https://explorer-studio.genlayer.com/address/0x905a9dd3f9bD8639BB4B420fA252564B53A02a57) *(runs the reviewer-requested `run_nondet_unsafe` + custom `validator_fn`; previous `0x6eF9Bb75…d21066` retired.)*
 - **Explorer submission draft:** [`deliverables/SUBMISSION.md`](deliverables/SUBMISSION.md)
 
 ## Table of contents

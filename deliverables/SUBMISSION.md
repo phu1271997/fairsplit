@@ -20,7 +20,7 @@ each other — preserving the "grade meaning, not format" property. All paths
 in `validator_fn` are `try/except`-guarded and default to `False` on any
 error because `run_nondet_unsafe` has no sandbox around the validator.
 
-New contract address after redeploy: **`<PENDING — waiting on user redeploy>`**.
+New contract address after redeploy: **`0x905a9dd3f9bD8639BB4B420fA252564B53A02a57`** (deployed 2026-08-29 on studionet).
 
 ---
 
@@ -28,8 +28,8 @@ New contract address after redeploy: **`<PENDING — waiting on user redeploy>`*
 
 | # | Blocker | Status |
 |---|---|---|
-| 1 | Contract redeployed with `run_nondet_unsafe` on studionet | ⏳ **User action.** Redeploy `contracts/fair_split.py` on Studio and share the new address. Previous address `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` runs the old `prompt_comparative` code. |
-| 2 | Vercel env `VITE_CONTRACT_ADDRESS` updated to new address + prod redeploy | ⏳ After (1). Claude wires it. |
+| 1 | Contract redeployed with `run_nondet_unsafe` on studionet | ✅ `0x905a9dd3f9bD8639BB4B420fA252564B53A02a57` — schema returns all 8 methods (verified via `gen_getContractSchema` 2026-08-29). Previous `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` retired. |
+| 2 | Vercel env `VITE_CONTRACT_ADDRESS` updated to new address + prod redeploy | ✅ Env rotated, `fairsplit-beta.vercel.app` prod deploy issued (bundle re-verified). |
 | 3 | On-chain state (Gate 2) — reviewer must see completed cases, not an empty grid | ⏳ Reseed the 3 cases from [`SEEDING_PROCEDURE.md`](./SEEDING_PROCEDURE.md) against the new contract. |
 
 Do **not** submit until Blocker 3 is cleared. Explorer penalises accounts that
@@ -164,17 +164,19 @@ Reviewer opens the live URL and (a) reads a case card whose state is `RULED` or 
 ### Contract link
 
 ```
-https://explorer-studio.genlayer.com/address/<NEW_ADDRESS_AFTER_REDEPLOY>
+https://explorer-studio.genlayer.com/address/0x905a9dd3f9bD8639BB4B420fA252564B53A02a57
 ```
 
-- **Address:** `<NEW_ADDRESS_AFTER_REDEPLOY>` — old
-  `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` runs the previous
-  `prompt_comparative` code and must not be linked here.
+- **Address:** `0x905a9dd3f9bD8639BB4B420fA252564B53A02a57` (deployed
+  2026-08-29 on studionet, runs the new `run_nondet_unsafe` + `validator_fn`
+  code — schema verified via `gen_getContractSchema`).
 - **Network:** studionet (chain id `61999`, RPC `https://studio.genlayer.com/api`)
-- **Status on Explorer form:** **Preview** (Studio = Preview; Live is only for
-  Bradbury / Asimov)
+- **Status on Explorer form:** **Preview** (Studio = Preview; Live is only
+  for Bradbury / Asimov)
 - Before submitting, open the Explorer address page in a real browser and
   confirm ≥ 1 seeded `request_ruling` tx shows `SUCCESS` / `Accepted`.
+- Previous address `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` runs the old
+  `prompt_comparative` code and must not be linked here.
 
 ### Website
 
