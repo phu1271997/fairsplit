@@ -329,7 +329,7 @@ export default function App() {
             />
             <SignalCard
               title="Validators check meaning, not JSON"
-              body={<>Consensus uses <code>gl.eq_principle.prompt_comparative</code>. Two validators agree if their splits are within 10 points and the reasoning is coherent — <em>rationale wording is allowed to differ</em>.</>}
+              body={<>Consensus uses <code>gl.vm.run_nondet_unsafe</code> with a custom validator that agrees only when two splits land within 10 points of each other — <em>rationale wording is allowed to differ</em>.</>}
             />
           </div>
         </section>
@@ -347,7 +347,7 @@ export default function App() {
             <ArchArrow lbl="writeContract" />
             <ArchNode label="FairSplit contract" sub="fair_split.py · Intelligent Contract" accent />
             <ArchArrow lbl="nondet" />
-            <ArchNode label="LLM jury + web.render" sub="gl.eq_principle.prompt_comparative" accent />
+            <ArchNode label="LLM jury + web.render" sub="gl.vm.run_nondet_unsafe" accent />
           </div>
           <p className="section-note">
             No API keys in the frontend. No off-chain "arbitration server". The
@@ -413,15 +413,16 @@ export default function App() {
             </Faq>
             <Faq q="What stops one validator from cheating?">
               Consensus. Optimistic Democracy on GenLayer requires the majority
-              of validators to agree — and they agree using
-              <code> gl.eq_principle.prompt_comparative</code>, which checks
-              that two rulings award essentially the same split with coherent
-              reasoning. Free-riding on the leader's output fails when your
-              own LLM disagrees.
+              of validators to agree — and they agree via
+              <code> gl.vm.run_nondet_unsafe</code> wrapping a custom
+              <code>validator_fn</code> that re-runs the leader's arbitration
+              and returns <code>True</code> only when its own split is within
+              10 percentage points of the leader's. Free-riding on the
+              leader's output fails when your own LLM disagrees.
             </Faq>
             <Faq q="What if the LLM hallucinates a wildly unfair split?">
-              Two answers. First, the principle demands the two splits be within
-              10 percentage points, so an outlier ruling loses consensus.
+              Two answers. First, the validator demands the two splits be
+              within 10 percentage points, so an outlier ruling loses consensus.
               Second, either party can appeal once — the arbiter re-runs and
               validators re-judge. If you still don't like it, don't finalize.
             </Faq>

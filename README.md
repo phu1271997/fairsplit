@@ -12,7 +12,7 @@
 > rule on the split. No single person holds the funds or makes the decision.
 
 - **Live app:** https://fairsplit-beta.vercel.app/
-- **Contract (studionet):** [`0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066`](https://explorer-studio.genlayer.com/address/0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066)
+- **Contract (studionet):** *(pending redeploy after Explorer changes-requested — the previously deployed `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` ran the old `prompt_comparative` API.)*
 - **Explorer submission draft:** [`deliverables/SUBMISSION.md`](deliverables/SUBMISSION.md)
 
 ## Table of contents
@@ -87,9 +87,9 @@ of events is more credible. Existing options are all bad:
 │          web  = gl.nondet.web.render(evidence_url)  ← on-chain fetch     │
 │          json = gl.nondet.exec_prompt(prompt)       ← on-chain LLM       │
 │          return { creator_bps, counter_bps, rationale }                  │
-│      gl.eq_principle.prompt_comparative(leader_fn, principle)            │
-│                                     ← validators consent on MEANING,     │
-│                                       not on JSON bytes                  │
+│      gl.vm.run_nondet_unsafe(leader_fn, validator_fn)                    │
+│      validator_fn:  re-runs leader_fn, agrees iff splits are within      │
+│                     10 percentage points ← MEANING, not JSON bytes       │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -220,17 +220,20 @@ See [`tests/README.md`](tests/README.md) for detail.
 ## How consensus actually works here
 
 The ruling runs inside `_arbitrate`, wrapped by
-`gl.eq_principle.prompt_comparative(leader_fn, principle)`:
+`gl.vm.run_nondet_unsafe(leader_fn, validator_fn)`:
 
 - `leader_fn` fetches each side's evidence page on-chain (best-effort), builds a
   prompt containing both arguments, and asks the LLM for
   `{creator_bps, counter_bps, rationale}` — normalizing the two shares to sum to
   10000.
-- The **principle** tells every validator to accept the leader's ruling only if
-  their own independently-produced split is materially the same (within 10
-  percentage points) and the reasoning is coherent and on-point. Different
-  wording, same verdict → equivalent. This is the difference between grading
-  *meaning* and merely grading *format*.
+- `validator_fn` re-runs `leader_fn` on each validator and agrees only if the
+  two verdicts land within **10 percentage points** (1000 basis points) of each
+  other. Different wording of the rationale is fine; a materially different
+  split is not. This is the difference between grading *meaning* and merely
+  grading *format*.
+- `run_nondet_unsafe` provides no sandbox around the validator, so every path
+  in `validator_fn` is `try / except`-guarded and defaults to `False` on any
+  exception — a validator bug can never accidentally pass a bad ruling.
 
 ## FAQ
 
