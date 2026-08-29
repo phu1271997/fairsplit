@@ -180,10 +180,18 @@ class Contract(gl.Contract):
         Runs the LLM jury. Returns a JSON string:
         {"creator_bps": int, "counter_bps": int, "rationale": str}
 
-        Consensus uses prompt_comparative so validators agree on the *meaning*
-        of the ruling (a fair split + coherent reasoning), NOT on byte-identical
-        JSON. This is the Tr(Contract Quality) differentiator: two validators may
-        phrase the rationale differently yet still agree the split is equivalent.
+        Consensus is enforced by a custom `validator_fn` that compares the
+        *verdict* (creator_bps) — not the JSON shape or the rationale wording.
+        Two validators agree if their independently produced splits are within
+        10 percentage points of each other. This preserves the "grade meaning,
+        not format" property (Tr Contract Quality): different rationale text,
+        same verdict → equivalent.
+
+        Wrapping API is `gl.vm.run_nondet_unsafe` per Explorer review feedback
+        (2026-08). Since `run_nondet_unsafe` has no sandbox around the
+        validator, every path in `validator_fn` is guarded by try/except and
+        defaults to `False` (i.e., "disagree") on any error — so a validator
+        bug can never accidentally pass a bad ruling.
         """
         title = case.title
         a_arg = a.argument
@@ -255,13 +263,31 @@ creator_bps + counter_bps MUST equal 10000 (basis points). Output must be valid 
             return json.dumps({"creator_bps": cb, "counter_bps": ob,
                                "rationale": rationale}, sort_keys=True)
 
-        principle = (
-            "Both answers must award essentially the same split of the pot "
-            "(each party's share within 10 percentage points of the other answer) "
-            "and must justify it with coherent, on-point reasoning grounded in the "
-            "parties' arguments and evidence. Exact wording of the rationale may differ."
-        )
-        return gl.eq_principle.prompt_comparative(leader_fn, principle)
+        def validator_fn(leader_res: typing.Any) -> bool:
+            """
+            Independently re-runs the leader's arbitration and agrees only if
+            the two verdicts land within 10 percentage points of each other.
+            """
+            try:
+                if not isinstance(leader_res, gl.vm.Return):
+                    return False  # leader crashed or rolled back
+                leader_data = leader_res.calldata
+                if isinstance(leader_data, str):
+                    leader_data = json.loads(leader_data)
+
+                mine_raw = leader_fn()
+                mine = json.loads(mine_raw) if isinstance(mine_raw, str) else mine_raw
+
+                leader_share = int(leader_data.get("creator_bps", 5000))
+                mine_share = int(mine.get("creator_bps", 5000))
+                # 10 percentage points == 1000 basis points.
+                return abs(leader_share - mine_share) <= 1000
+            except Exception:
+                # No sandbox around this function (run_nondet_unsafe). Any
+                # exception is treated as a disagree, never as a pass-through.
+                return False
+
+        return gl.vm.run_nondet_unsafe(leader_fn, validator_fn)
 
     @gl.public.write
     def request_ruling(self, case_id: int) -> None:

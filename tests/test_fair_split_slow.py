@@ -2,9 +2,11 @@
 Slow lane — full non-deterministic paths.
 
 Every test in this file exercises `request_ruling`, `appeal`, and/or
-`finalize`, which run inside `gl.eq_principle.prompt_comparative`. In tests we
-short-circuit the LLM / web calls with `sim_installMocks` (bare dict, R17) so
-the ruling resolves deterministically.
+`finalize`, which run inside `gl.vm.run_nondet_unsafe(leader_fn, validator_fn)`.
+In tests we short-circuit the LLM / web calls with `sim_installMocks` (bare
+dict, R17) so the leader and the validator both receive the same canned
+ruling — the validator's "within 10 percentage points" check passes trivially,
+and the transaction finalizes deterministically.
 """
 
 import json
