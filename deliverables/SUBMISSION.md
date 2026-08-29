@@ -1,8 +1,26 @@
 # FairSplit — GenLayer Project Explorer submission
 
-**Prepared 2026-08-27** · Ready to paste into the Portal Explorer form once the
-seed procedure below has been executed. Every capped field has been counted
-with `wc -m`.
+**Prepared 2026-08-27** (updated 2026-08-29 for reviewer changes-requested).
+Ready to paste into the Portal Explorer form once the redeploy + seed procedure
+below has been executed. Every capped field has been counted with Python
+`len()`.
+
+## Reviewer changes-requested — response
+
+Reviewer asked to switch `_arbitrate` from
+`gl.eq_principle.prompt_comparative(leader_fn, principle)` to
+`gl.vm.run_nondet_unsafe(leader_fn, validator_fn)`.
+
+Applied in commit that renames the API AND writes a proper `validator_fn`
+(the two forms have different signatures — `prompt_comparative` takes a
+principle *string*, `run_nondet_unsafe` takes a validator *callable*). The
+new `validator_fn` re-runs the leader's arbitration on each validator and
+returns `True` only when the two splits land within 10 percentage points of
+each other — preserving the "grade meaning, not format" property. All paths
+in `validator_fn` are `try/except`-guarded and default to `False` on any
+error because `run_nondet_unsafe` has no sandbox around the validator.
+
+New contract address after redeploy: **`<PENDING — waiting on user redeploy>`**.
 
 ---
 
@@ -10,9 +28,9 @@ with `wc -m`.
 
 | # | Blocker | Status |
 |---|---|---|
-| 1 | Contract deployed and alive on studionet | ✅ `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` — schema returns all 8 methods (verified via `gen_getContractSchema`). |
-| 2 | Live app aliased and serving the new address | ✅ `fairsplit-beta.vercel.app` — bundle embeds new address, favicon set. |
-| 3 | On-chain state (Gate 2) — reviewer must see completed cases, not an empty grid | ⏳ **Requires seeding.** See [`SEEDING_PROCEDURE.md`](./SEEDING_PROCEDURE.md). |
+| 1 | Contract redeployed with `run_nondet_unsafe` on studionet | ⏳ **User action.** Redeploy `contracts/fair_split.py` on Studio and share the new address. Previous address `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` runs the old `prompt_comparative` code. |
+| 2 | Vercel env `VITE_CONTRACT_ADDRESS` updated to new address + prod redeploy | ⏳ After (1). Claude wires it. |
+| 3 | On-chain state (Gate 2) — reviewer must see completed cases, not an empty grid | ⏳ Reseed the 3 cases from [`SEEDING_PROCEDURE.md`](./SEEDING_PROCEDURE.md) against the new contract. |
 
 Do **not** submit until Blocker 3 is cleared. Explorer penalises accounts that
 submit listings that don't work.
@@ -74,16 +92,16 @@ Upload [`logo-512.png`](./logo-512.png) (512×512, ~272 KB — well under the
 2 MB cap, sharper than 128 px, lighter than the 1024). Source SVG and 1024 px
 version also in this folder: [`logo-1024.png`](./logo-1024.png).
 
-### One-liner (169 / 180 chars)
+### One-liner (167 / 180 chars)
 
 ```
 Escrow a shared pot on-chain, then let a decentralized AI jury weigh both sides' arguments and evidence to rule on a fair split — no mediator, no single-party control.
 ```
 
-### Description (988 / 1000 chars)
+### Description (973 / 1000 chars)
 
 ```
-FairSplit is an on-chain arbiter for the moment a shared pot has to be divided and "fair" is a judgment call — roommates ending a lease, friends who co-bought equipment, a small partnership winding down. Party A opens a case, escrows GEN, states their side. Party B joins, escrows theirs, argues back. The contract runs a decentralized AI jury: it fetches each side's evidence URL on-chain via `gl.nondet.web.render`, prompts an LLM for a percentage split with a rationale, and reaches consensus via `gl.eq_principle.prompt_comparative` — validators agree on the *meaning*, not the exact wording. Either party may appeal once; `finalize` releases the pot per the awarded basis-point shares.
+FairSplit is an on-chain arbiter for the moment a shared pot has to be divided and "fair" is a judgment call — roommates ending a lease, friends who co-bought equipment, a small partnership winding down. Party A opens a case, escrows GEN, states their side. Party B joins, escrows theirs, argues back. The contract runs a decentralized AI jury: it fetches each side's evidence URL on-chain via `gl.nondet.web.render`, prompts an LLM for a percentage split with a rationale, and reaches consensus via `gl.vm.run_nondet_unsafe` — validators agree on the *meaning*, not the exact wording. Either party may appeal once; `finalize` releases the pot per the awarded basis-point shares.
 
 For pairs and small groups who trust neither the counterparty nor a hired mediator with the money.
 
@@ -137,20 +155,21 @@ card and detail modal.
 - Ruling stuck on "reaching consensus" more than 3 min — refresh; the tx is
   still finalizing on-chain and state polls every 6 s.
 
-### Expected verification outcome (498 / 500 chars)
+### Expected verification outcome (485 / 500 chars)
 
 ```
-Reviewer opens the live URL and (a) reads a case card whose state is `RULED` or `FINALIZED`, showing a non-50/50 balance bar and a paragraph of arbiter rationale — proof the AI jury ran on-chain via `gl.eq_principle.prompt_comparative`, not an off-chain call. (b) On the Explorer address page, at least one `request_ruling` tx shows `GENVM RESULT: SUCCESS` and `CONSENSUS RESULT: Accepted`. (c) On any `FINALIZED` case, both parties' native GEN balances shifted by their awarded share of the pot.
+Reviewer opens the live URL and (a) reads a case card whose state is `RULED` or `FINALIZED`, showing a non-50/50 balance bar and a paragraph of arbiter rationale — proof the AI jury ran on-chain via `gl.vm.run_nondet_unsafe`, not an off-chain call. (b) On the Explorer address page, at least one `request_ruling` tx shows `GENVM RESULT: SUCCESS` and `CONSENSUS RESULT: Accepted`. (c) On any `FINALIZED` case, both parties' native GEN balances shifted by their awarded share of the pot.
 ```
 
 ### Contract link
 
 ```
-https://explorer-studio.genlayer.com/address/0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066
+https://explorer-studio.genlayer.com/address/<NEW_ADDRESS_AFTER_REDEPLOY>
 ```
 
-- **Address:** `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` (deployed
-  2026-08-25; schema verified via `gen_getContractSchema`)
+- **Address:** `<NEW_ADDRESS_AFTER_REDEPLOY>` — old
+  `0x6eF9Bb75bA08E5d26C620D71D77407F9d1d21066` runs the previous
+  `prompt_comparative` code and must not be linked here.
 - **Network:** studionet (chain id `61999`, RPC `https://studio.genlayer.com/api`)
 - **Status on Explorer form:** **Preview** (Studio = Preview; Live is only for
   Bradbury / Asimov)
